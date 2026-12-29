@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuấn Anh, Reels &amp; TikTok editor</title>
+<meta name="claude:search" content="Bilingual Vietnamese and English portfolio of a short-form video editor for Reels and TikTok. Visitors spin a ring of cards around a playing phone, watch two vertical travel and beauty videos, scrub a filmstrip timeline and find a contact email. Black with electric blue and tall condensed type. Also: personal website, showreel, video editor portfolio.">
+<meta name="description" content="Tuấn Anh, short-form video editor. Reels and TikTok for travel, beauty and wellness brands.">
+<meta name="theme-color" content="#08090d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M12 9v14l11-7z' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#work" data-en="Skip to work">Tới phần tác phẩm</a>
+
+<header class="bar">
+  <a class="brand" href="#top">Tuấn Anh</a>
+  <nav id="nav" aria-label="Menu">
+    <a href="#about" data-en="About">Giới thiệu</a>
+    <a href="#info" data-en="Details">Thông tin</a>
+    <a href="#skills" data-en="Skills">Kỹ năng</a>
+    <a href="#work" data-en="Work">Tác phẩm</a>
+    <a href="#clients" data-en="Clients">Đối tác</a>
+    <a href="#tools" data-en="Tools">Công cụ</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+    <button type="button" id="lang-vi" data-lang="vi" aria-label="Tiếng Việt">VI</button>
+    <button type="button" id="lang-en" data-lang="en" aria-label="English">EN</button>
+  </div>
+  <a class="btn small" href="#contact" data-en="Contact">Liên hệ</a>
+</header>
+
+<div class="hero" id="top">
+  <div class="wall" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Tuấn <span>Anh</span></h1>
+      <p data-en="I edit Reels and TikToks that turn travel, beauty and wellness footage into stories people stop to watch.">Mình dựng Reels và TikTok, biến tư liệu du lịch, làm đẹp và sức khỏe thành những câu chuyện khiến người ta dừng lại xem.</p>
+      <dl class="stats" id="stats"></dl>
+    </div>
+    <div class="stage" id="stage">
+      <p class="hint" data-en="↔ drag to spin">↔ kéo để xoay</p>
+      <div class="phone"><video id="hero-video" muted loop playsinline preload="none" aria-hidden="true"></video><img id="portrait" alt="Chân dung Tuấn Anh" data-en-alt="Portrait of Tuấn Anh" hidden></div>
+      <div id="orbit"></div>
+    </div>
+  </div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div id="marquee"></div></div>
+
+<main>
+  <section id="about">
+    <div class="wrap about">
+      <h2 data-en="A little about me">Chia sẻ một chút về mình</h2>
+      <div>
+        <p class="big" data-en="I care about the moment someone stops scrolling.">Mình quan tâm đến khoảnh khắc người ta ngừng lướt.</p>
+        <p data-en="It might be one frame held slightly longer, a line of type in the right place, or an opening sentence that sounds like a real person. My job is to find that moment in the raw footage and build the video around it.">Có khi đó là một khung hình giữ lâu hơn một nhịp, một dòng chữ nằm đúng chỗ, hay câu mở đầu nghe như người thật đang nói. Việc của mình là tìm ra khoảnh khắc ấy trong tư liệu thô, rồi dựng cả video xoay quanh nó.</p>
+        <p data-en="Give me the footage and the brand guide, and I can take a video from concept to final sound on my own.">Chỉ cần tư liệu và bộ nhận diện, mình có thể tự làm video từ ý tưởng đến âm thanh hoàn chỉnh.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="info">
+    <div class="wrap">
+      <h2 data-en="Details">Thông tin cá nhân</h2>
+      <dl class="info" id="info-list"></dl>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2 data-en="Skills">Kỹ năng</h2>
+      <p class="lead" data-en="From the raw library to the scheduled post, in five scenes.">Từ thư viện tư liệu đến bài đã lên lịch, gói trong năm cảnh.</p>
+      <div class="player" id="player">
+        <div class="scene">
+          <div class="scene-text">
+            <p class="count" id="scene-count"></p>
+            <h3 id="scene-title"></h3>
+            <p id="scene-body"></p>
+            <p class="punch" id="scene-punch"></p>
+          </div>
+          <div class="scene-art" id="scene-art" aria-hidden="true"></div>
+        </div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <h2 data-en="Work">Tác phẩm</h2>
+      <p class="lead" data-en="Pick a clip, or drag the playhead below to look through every scene.">Chọn một clip, hoặc kéo đầu phát bên dưới để lướt qua từng cảnh.</p>
+      <div class="studio" id="studio">
+        <div class="glow" id="glow" aria-hidden="true"></div>
+        <button type="button" class="screen" id="screen" aria-haspopup="dialog">
+          <video id="preview" muted loop playsinline preload="none"></video>
+          <span class="frame" id="frame" hidden></span>
+          <span class="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>
+        </button>
+        <div class="sheet">
+          <p class="count" id="w-count"></p>
+          <h3 id="w-title"></h3>
+          <p id="w-text"></p>
+          <dl id="w-facts"></dl>
+          <div class="acts">
+            <button type="button" class="btn" id="w-open" aria-haspopup="dialog"></button>
+            <button type="button" class="round" id="prev" aria-label="Clip trước" data-en-label="Previous clip">‹</button>
+            <button type="button" class="round" id="next" aria-label="Clip sau" data-en-label="Next clip">›</button>
+            <a class="out" id="w-link" target="_blank" rel="noopener"></a>
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </div>
+      <div class="line">
+        <div class="line-top"><span data-en="Timeline">Timeline tác phẩm</span><output id="tc" for="scrub">00:00</output></div>
+        <div class="reel">
+          <div class="clips" id="clips" aria-hidden="true"></div>
+          <i class="head" id="head"></i>
+          <input type="range" id="scrub" min="0" value="0" step="0.5" aria-label="Kéo đầu phát" data-en-label="Move the playhead">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="clients">
+    <div class="wrap">
+      <h2 data-en="Clients">Đối tác</h2>
+      <div class="clients">
+        <a class="client" href="https://www.tiktok.com/@glamjetofficial" target="_blank" rel="noopener">
+          <strong>GlamJet</strong>
+          <span data-en="Dental and beauty travel in Vietnam. I made two vertical videos for them, from concept to final sound.">Du lịch nha khoa và làm đẹp tại Việt Nam. Mình làm hai video dọc, từ ý tưởng đến âm thanh hoàn chỉnh.</span>
+          <em data-en="See the TikTok channel ↗">Xem kênh TikTok ↗</em>
+        </a>
+        <div class="cta">
+          <p data-en="Want videos like these for your brand?">Muốn có video như vậy cho thương hiệu của bạn?</p>
+          <a class="btn" href="#contact" data-en="Message me">Nhắn cho mình</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <h2 data-en="Tools I use">Công cụ mình dùng</h2>
+      <div class="tools" id="tool-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2 data-en="Looking for a short-form editor?">Bạn đang tìm người dựng video ngắn?</h2>
+    <a class="mail" id="mail" href="#contact"></a>
+    <div class="acts">
+      <button type="button" class="btn" id="copy">Sao chép email</button>
+      <div class="social" id="social"></div>
+    </div>
+    <div class="end"><span>© <span id="year"></span> Tuấn Anh</span><a href="#top" data-en="Back to top">Về đầu trang</a></div>
+  </div>
+</footer>
+
+<dialog id="detail" aria-labelledby="d-title">
+  <button type="button" class="round close" id="d-close" aria-label="Đóng" data-en-label="Close">✕</button>
+  <div id="d-media"></div>
+  <div class="d-body">
+    <p class="count" id="d-kind"></p>
+    <h3 id="d-title"></h3>
+    <p id="d-text"></p>
+    <p class="role"><b data-en="My part">Phần mình làm</b><span id="d-role"></span></p>
+  </div>
+</dialog>
+
+<script src="content.js"></script>
+<script src="scenes.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
