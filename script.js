@@ -7,6 +7,12 @@
     set: (v) => { try { localStorage.setItem("lang", v); } catch { /* chế độ riêng tư */ } },
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const ICONS = {
+    pen: '<path d="M6 26l2-7L21 6l5 5-13 13z"/><path d="M18 9l5 5"/>',
+    phone: '<rect x="9" y="3" width="14" height="26" rx="4"/><path d="M14 12v8l6-4z"/>',
+    target: '<circle cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="5"/><path d="M15 17L27 5"/>',
+    chart: '<path d="M4 4v24h24"/><path d="M9 21l6-7 5 4 7-10"/>',
+  };
   let lang = "vi";
   const t = (viText, enText) => (lang === "en" ? enText : viText);
   const clock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -30,52 +36,27 @@
       swap(el, "alt", el.dataset.enAlt, () => el.alt, (v) => (el.alt = v)));
     document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
     $("copy").textContent = t("Sao chép email", "Copy email");
-    drawLists(); drawScene(); drawWork();
-    if ($("detail").open) fillDetail();
+    drawLists(); drawStack(); drawScene(); drawJobs();
   }
-
-  /* ---------- Khung hình lấy từ ảnh ghép 8 x 3 ---------- */
-  const framePos = (i) => `${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 2) * 100}%`;
-  const frameAt = (p, s) => Math.min(p.frames - 1, Math.floor(s / 2));
 
   function drawLists() {
     $("stats").innerHTML = C.stats.map((s) => `<div><dt>${esc(s.label[lang])}</dt><dd>${esc(s.value)}</dd></div>`).join("");
     $("info-list").innerHTML = C.info.map((s) => `<div><dt>${esc(s.name[lang])}</dt><dd>${esc(s.value[lang])}</dd></div>`).join("");
     $("tool-list").innerHTML = C.tools.map((s) => `<div><strong>${esc(s.name)}</strong><p>${esc(s.text[lang])}</p></div>`).join("");
-    const words = C.marquee.map((w) => `<span>${esc(w[lang])}</span>`).join("");
-    $("marquee").innerHTML = words.repeat(6);
-    const sats = [
-      `<b>${t("Kinh nghiệm", "Experience")}</b><strong>${esc(C.stats[0].value)}</strong>${esc(C.stats[0].label[lang])}`,
-      `<b>${t("Công cụ", "Tools")}</b>${C.tools.map((x) => `<i>${esc(x.name)}</i>`).join("")}`,
-      `<b>${t("Trạng thái", "Status")}</b>${t("Đang tìm việc toàn thời gian, từ xa", "Open to a full-time remote role")}`,
-      `<b>${t("Tác phẩm", "Work")}</b><span class="mini" style="background-image:url('${esc(jobs[0].strip)}');background-position:${framePos(10)}"></span>${esc(jobs[0].title[lang])}`,
-      `<b>Timeline</b><span class="rows"><span style="width:88%"></span><span style="width:52%;margin-left:30%;background:var(--sky)"></span><span style="width:74%;margin-left:12%;background:#fff"></span><span style="width:96%;opacity:.5"></span></span>`,
-    ];
-    $("orbit").innerHTML = sats.map((x) => `<div class="sat">${x}</div>`).join("");
-    placeOrbit();
+    $("edu").innerHTML = C.education.map((s) => `<div><span class="years">${esc(s.years)}</span><h3>${esc(s.major[lang])}</h3><p>${esc(s.school[lang])}</p></div>`).join("");
+    $("mk").innerHTML = C.marketing.map((s) => `<div><svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true">${ICONS[s.icon] || ""}</svg><h3>${esc(s.name[lang])}</h3><p>${esc(s.text[lang])}</p></div>`).join("");
   }
-
-  /* ---------- Vòng thẻ xoay quanh điện thoại ---------- */
-  const stage = $("stage");
-  let angle = 0.5, spin = 0.25, held = null, stageSeen = true;
-  function placeOrbit() {
-    const cards = $("orbit").children, R = stage.clientWidth / 2 - (cards[0]?.offsetWidth || 170) / 2 + 6;
-    [...cards].forEach((c, i) => {
-      const a = angle + (i / cards.length) * Math.PI * 2, z = Math.sin(a); // z = 1: gần nhất
-      const y = z * 62 + [-150, 90, -40, 130, 10][i % 5];
-      c.style.transform = `translate(${Math.cos(a) * R}px,${y}px) scale(${0.86 + z * 0.14})`;
-      c.style.zIndex = Math.round(100 + z * 90) + (z >= 0 ? 1 : -1);
-      c.style.opacity = 0.72 + z * 0.28;
-    });
+  /* ---------- Chồng ảnh: bấm để lật ---------- */
+  let top = 0;
+  function drawStack() {
+    $("stack").innerHTML = C.photos.map((p) => `<span class="shot"><img src="${esc(p.image)}" alt=""><b>${esc(p.name[lang])}</b></span>`).join("");
+    placeStack();
   }
-  stage.addEventListener("pointerdown", (e) => { held = e.clientX; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener("pointermove", (e) => {
-    if (held === null) return;
-    const d = (held - e.clientX) / 160;
-    angle += d; spin = Math.max(-3, Math.min(3, d * 40)); held = e.clientX;
-    placeOrbit();
-  });
-  ["pointerup", "pointercancel"].forEach((n) => stage.addEventListener(n, () => (held = null)));
+  function placeStack() {
+    const n = C.photos.length;
+    [...$("stack").children].forEach((c, i) => (c.dataset.p = Math.min(2, (i - top + n) % n)));
+  }
+  $("stack").addEventListener("click", () => { top = (top + 1) % C.photos.length; placeStack(); });
 
   /* ---------- Năm cảnh kỹ năng ---------- */
   const LENGTH = 6;
@@ -83,7 +64,7 @@
   $("ticks").innerHTML = S.map((_, i) => `<button type="button" data-s="${i}"><i></i></button>`).join("");
   function drawScene() {
     const s = S[scene];
-    $("scene-count").textContent = `${t("Cảnh", "Scene")} ${scene + 1} / ${S.length}`;
+    $("scene-count").textContent = `${t("Khâu", "Stage")} ${scene + 1} / ${S.length}`;
     $("scene-title").textContent = s.title[lang];
     $("scene-body").textContent = s.body[lang];
     $("scene-punch").textContent = s.punch[lang];
@@ -105,101 +86,91 @@
   });
   $("player").addEventListener("pointerenter", (e) => (hover = e.pointerType === "mouse"));
   $("player").addEventListener("pointerleave", () => (hover = false));
-
-  /* Một vòng lặp chung cho thẻ xoay và cảnh */
   let last = 0;
   function tick(now) {
     const d = Math.min(60, now - last) / 1000;
     last = now;
-    if (!calm.matches) {
-      if (stageSeen && held === null) {
-        spin += ((spin < 0 ? -0.25 : 0.25) - spin) * Math.min(1, d * 2);
-        angle += spin * d;
-        placeOrbit();
-      }
-      if (skillsSeen && !hover) {
-        passed += d;
-        if (passed >= LENGTH) { passed = 0; scene = (scene + 1) % S.length; drawScene(); } else drawTicks();
-      }
+    if (!calm.matches && skillsSeen && !hover) {
+      passed += d;
+      if (passed >= LENGTH) { passed = 0; scene = (scene + 1) % S.length; drawScene(); } else drawTicks();
     }
     requestAnimationFrame(tick);
   }
 
-  /* ---------- Tác phẩm ---------- */
-  const total = jobs.reduce((a, p) => a + p.seconds, 0);
-  const startOf = (i) => jobs.slice(0, i).reduce((a, p) => a + p.seconds, 0);
-  let pick = 0, at = 0, scrubbing = false, workSeen = false;
-  $("scrub").max = total - 0.5;
-  $("clips").innerHTML = jobs.map((p) => `<div class="clip" style="flex:${p.seconds}">${Array.from({ length: 12 }, (_, i) =>
-    `<span style="background-image:url('${esc(p.strip)}');background-position:${framePos(frameAt(p, (i / 12) * p.seconds))}"></span>`).join("")}</div>`).join("");
+  /* ---------- Dự án. Khung hình lấy từ ảnh ghép 8 x 3, mỗi khung 2 giây ---------- */
+  const framePos = (i) => `${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 2) * 100}%`;
+  const frameAt = (p, s) => Math.min(p.frames - 1, Math.floor(s / 2));
+  const still = (p, i) => `background-image:url('${esc(p.strip)}');background-position:${framePos(i)}`;
+  const state = jobs.map(() => ({ at: 0, scrubbing: false, seen: false }));
+  let jobWatch = null;
 
-  function drawWork() {
-    const p = jobs[pick];
-    $("w-count").textContent = `${p.brand} · ${pick + 1} / ${jobs.length}`;
-    $("w-title").textContent = p.title[lang];
-    $("w-text").textContent = p.text[lang];
-    $("w-facts").innerHTML = [
-      [t("Nhóm nội dung", "Category"), p.kind[lang]],
-      [t("Định dạng", "Format"), t(`Video dọc, ${p.seconds} giây`, `Vertical, ${p.seconds} seconds`)],
-      [t("Phần mình làm", "My part"), p.role[lang].replace(/:.*/, "")],
-    ].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("");
-    $("w-link").hidden = !p.link;
-    if (p.link) { $("w-link").href = p.link; $("w-link").textContent = p.linkText[lang] + " ↗"; }
-    $("glow").style.backgroundImage = `url('${p.image}')`;
-    $("thumbs").innerHTML = jobs.map((q, i) => `<button type="button" data-i="${i}" aria-pressed="${i === pick}" aria-label="${esc(q.title[lang])}" style="background-image:url('${esc(q.image)}')"></button>`).join("");
-    [...$("clips").children].forEach((c, i) => c.classList.toggle("on", i === pick));
-    const v = $("preview");
-    if (v.dataset.now !== p.preview) { v.dataset.now = p.preview; v.poster = p.image; v.removeAttribute("src"); v.load(); }
-    drawHead(); playPreview();
+  function drawJobs() {
+    if (jobWatch) jobWatch.disconnect();
+    $("projects").innerHTML = jobs.map((p, i) => `<article class="job" data-i="${i}">
+      <div class="job-top">
+        <div class="fan">
+          ${p.fan.map((f) => `<span style="${still(p, f)}"></span>`).join("")}
+          <button type="button" class="screen" data-open aria-haspopup="dialog">
+            <video muted loop playsinline preload="none" poster="${esc(p.image)}"></video>
+            <span class="frame" style="${still(p, 0)}" hidden></span>
+            <span class="play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>
+          </button>
+        </div>
+        <div class="job-text">
+          <p class="chip">${esc(p.kind[lang])}</p>
+          <h3>${esc(p.title[lang])}</h3>
+          <p>${esc(p.text[lang])}</p>
+          <div class="acts"><button type="button" class="btn" data-open data-label aria-haspopup="dialog"></button><span class="long">${t(`Video dọc, ${p.seconds} giây`, `Vertical, ${p.seconds} seconds`)}</span></div>
+        </div>
+      </div>
+      <div class="ribbon" aria-hidden="true"><div>${p.words.map((w) => `<span>${esc(w[lang])}</span>`).join("").repeat(8)}</div></div>
+      <div class="job-low">
+        <p class="script">${t("Mình đã làm", "What I did")}</p>
+        <ol class="steps">${p.steps.map((s) => `<li>${esc(s[lang])}</li>`).join("")}</ol>
+        <div class="line-top"><span>${t("Kéo để lướt qua từng cảnh", "Drag to look through every scene")}</span><output></output></div>
+        <div class="reel">
+          <div class="clip" aria-hidden="true">${Array.from({ length: 24 }, (_, k) => `<span style="${still(p, frameAt(p, (k / 24) * p.seconds))}"></span>`).join("")}</div>
+          <i class="head"></i>
+          <input type="range" min="0" max="${p.seconds - 0.5}" step="0.5" value="${state[i].at}" aria-label="${t("Kéo đầu phát", "Move the playhead")}: ${esc(p.title[lang])}">
+        </div>
+      </div>
+    </article>`).join("");
+    jobWatch = new IntersectionObserver((list) => list.forEach((e) => {
+      const i = +e.target.closest(".job").dataset.i;
+      state[i].seen = e.isIntersecting; playPreview(i);
+    }), { threshold: 0.3 });
+    [...$("projects").children].forEach((el, i) => { drawHead(i); jobWatch.observe(el.querySelector(".fan")); });
   }
-  function drawHead() {
-    const p = jobs[pick], open = at > 0 ? t(`Xem từ ${clock(at)}`, `Watch from ${clock(at)}`) : t("Xem có tiếng", "Watch with sound");
-    $("frame").hidden = !scrubbing;
-    if (scrubbing) { $("frame").style.backgroundImage = `url('${p.strip}')`; $("frame").style.backgroundPosition = framePos(frameAt(p, at)); }
-    $("w-open").textContent = open;
-    $("screen").setAttribute("aria-label", `${open}: ${p.title[lang]}`);
-    $("tc").textContent = `${clock(at)} / ${clock(p.seconds)}`;
-    $("scrub").setAttribute("aria-valuetext", `${p.title[lang]}, ${clock(at)}`);
-    const clip = $("clips").children[pick];
-    $("head").style.left = clip.offsetLeft + (at / p.seconds) * clip.offsetWidth + "px";
+  function drawHead(i) {
+    const p = jobs[i], { at, scrubbing } = state[i], el = $("projects").children[i];
+    const label = at > 0 ? t(`Xem từ ${clock(at)}`, `Watch from ${clock(at)}`) : t("Xem có tiếng", "Watch with sound");
+    const frame = el.querySelector(".frame");
+    frame.hidden = !scrubbing;
+    frame.style.backgroundPosition = framePos(frameAt(p, at));
+    el.querySelector("[data-label]").textContent = label;
+    el.querySelector(".screen").setAttribute("aria-label", `${label}: ${p.title[lang]}`);
+    el.querySelector("output").textContent = `${clock(at)} / ${clock(p.seconds)}`;
+    el.querySelector("input").setAttribute("aria-valuetext", clock(at));
+    el.querySelector(".head").style.left = (at / p.seconds) * 100 + "%";
   }
-  function playPreview() {
-    const v = $("preview");
-    if (!workSeen || scrubbing || calm.matches || $("detail").open) return v.pause();
-    if (!v.getAttribute("src")) v.src = jobs[pick].preview;
+  function playPreview(i) {
+    const v = $("projects").children[i].querySelector("video"), s = state[i];
+    if (!s.seen || s.scrubbing || calm.matches || $("detail").open) return v.pause();
+    if (!v.getAttribute("src")) v.src = jobs[i].preview;
     v.play().catch(() => {});
   }
-  function select(i) {
-    pick = (i + jobs.length) % jobs.length; at = 0; scrubbing = false;
-    $("scrub").value = startOf(pick);
-    drawWork();
-  }
-  $("prev").addEventListener("click", () => select(pick - 1));
-  $("next").addEventListener("click", () => select(pick + 1));
-  $("thumbs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-i]");
-    if (!b) return;
-    select(+b.dataset.i);
-    $("thumbs").children[pick].focus();
+  $("projects").addEventListener("input", (e) => {
+    const i = +e.target.closest(".job").dataset.i;
+    state[i].at = +e.target.value; state[i].scrubbing = state[i].at > 0;
+    drawHead(i); playPreview(i);
   });
-  $("scrub").addEventListener("input", (e) => {
-    const s = +e.target.value;
-    let i = jobs.length - 1;
-    while (i > 0 && s < startOf(i)) i--;
-    const changed = i !== pick;
-    pick = i; at = s - startOf(i); scrubbing = true;
-    if (changed) drawWork(); else { drawHead(); playPreview(); }
+  $("projects").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-open]");
+    if (b) openDetail(+b.closest(".job").dataset.i);
   });
 
-  function fillDetail() {
-    const p = jobs[pick];
-    $("d-kind").textContent = `${p.brand} · ${p.kind[lang]}`;
-    $("d-title").textContent = p.title[lang];
-    $("d-text").textContent = p.text[lang];
-    $("d-role").textContent = p.role[lang];
-  }
-  function openDetail() {
-    const p = jobs[pick], from = at;
+  function openDetail(i) {
+    const p = jobs[i], from = state[i].at;
     $("d-media").innerHTML = `<video src="${esc(p.video)}" poster="${esc(p.image)}" controls playsinline autoplay></video>`;
     const v = $("d-media").firstChild;
     if (from) v.addEventListener("loadedmetadata", async () => {
@@ -217,16 +188,17 @@
       }
       v.currentTime = from;
     }, { once: true });
-    fillDetail();
+    $("d-kind").textContent = `${p.brand} · ${p.kind[lang]}`;
+    $("d-title").textContent = p.title[lang];
+    $("d-text").textContent = p.text[lang];
+    $("d-role").textContent = p.steps.map((s) => s[lang]).join(", ");
     $("detail").showModal();
     $("detail").scrollTop = 0;
-    playPreview();
+    jobs.forEach((_, k) => playPreview(k));
   }
-  $("screen").addEventListener("click", openDetail);
-  $("w-open").addEventListener("click", openDetail);
   $("d-close").addEventListener("click", () => $("detail").close());
   $("detail").addEventListener("click", (e) => { if (e.target === $("detail")) $("detail").close(); });
-  $("detail").addEventListener("close", () => { $("d-media").innerHTML = ""; playPreview(); });
+  $("detail").addEventListener("close", () => { $("d-media").innerHTML = ""; jobs.forEach((_, k) => playPreview(k)); });
 
   /* ---------- Liên hệ ---------- */
   $("mail").textContent = C.email;
@@ -253,21 +225,15 @@
   setLang(new URLSearchParams(location.search).get("lang") || (/^#(en|vi)$/.exec(location.hash) || [])[1] || store.get() || (/^vi/i.test(navigator.language) ? "vi" : "en"));
 
   const watch = (el, fn, opt) => new IntersectionObserver((l) => fn(l[l.length - 1].isIntersecting), opt).observe(el);
-  watch(stage, (on) => {
-    stageSeen = on;
+  watch($("stage"), (on) => {
     if (!on || C.portrait || calm.matches) return hv.pause();
     if (!hv.src) hv.src = jobs[0].preview;
     hv.play().catch(() => {});
   });
   watch($("player"), (on) => (skillsSeen = on), { threshold: 0.3 });
-  watch($("studio"), (on) => { workSeen = on; playPreview(); }, { threshold: 0.2 });
   const links = [...document.querySelectorAll("#nav a")];
   links.forEach((a) => watch(document.querySelector(a.hash), (on) => {
-    if (!on) return a.removeAttribute("aria-current");
-    links.forEach((b) => b.removeAttribute("aria-current"));
-    a.setAttribute("aria-current", "true");
-    $("nav").scrollTo({ left: a.offsetLeft - $("nav").clientWidth / 2 + a.offsetWidth / 2 });
+    if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
   }, { rootMargin: "-45% 0px -54% 0px" }));
-  new ResizeObserver(() => { placeOrbit(); drawHead(); }).observe(document.body);
   requestAnimationFrame(tick);
 }
