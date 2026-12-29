@@ -7,7 +7,7 @@ window.CONTENT = {
   // Email nhận liên hệ
   email: "anhntwork04@gmail.com",
 
-  // Ảnh của bạn ở giữa vòng xoay đầu trang, ví dụ "media/chan-dung.png"
+  // Ảnh của bạn ở giữa vòng xoay đầu trang, ví dụ "chan-dung.png"
   // (đẹp nhất là ảnh dọc đã tách nền, PNG). Để trống thì hiện điện thoại đang phát video.
   portrait: "",
 
@@ -63,10 +63,10 @@ window.CONTENT = {
   projects: [
     {
       brand: "GlamJet", seconds: 44, frames: 22,
-      image: "media/glamjet-hoi-an.jpg",
-      preview: "media/glamjet-hoi-an-preview.mp4",
-      video: "media/glamjet-hoi-an.mp4",
-      strip: "media/glamjet-hoi-an-strip.jpg",
+      image: "glamjet-hoi-an.jpg",
+      preview: "glamjet-hoi-an-preview.mp4",
+      video: "glamjet-hoi-an.mp4",
+      strip: "glamjet-hoi-an-strip.jpg",
       link: "https://www.tiktok.com/@glamjetofficial",
       linkText: { vi: "Kênh GlamJet", en: "GlamJet channel" },
       title: { vi: "Bố mẹ còn ngầu hơn con", en: "Cooler than you" },
@@ -82,10 +82,10 @@ window.CONTENT = {
     },
     {
       brand: "GlamJet", seconds: 41, frames: 21,
-      image: "media/glamjet-da-nang.jpg",
-      preview: "media/glamjet-da-nang-preview.mp4",
-      video: "media/glamjet-da-nang.mp4",
-      strip: "media/glamjet-da-nang-strip.jpg",
+      image: "glamjet-da-nang.jpg",
+      preview: "glamjet-da-nang-preview.mp4",
+      video: "glamjet-da-nang.mp4",
+      strip: "glamjet-da-nang-strip.jpg",
       link: "https://www.tiktok.com/@glamjetofficial",
       linkText: { vi: "Kênh GlamJet", en: "GlamJet channel" },
       title: { vi: "Checklist một đêm Đà Nẵng", en: "A night in Da Nang, checked off" },
